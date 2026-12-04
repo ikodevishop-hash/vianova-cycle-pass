@@ -44,6 +44,25 @@ function authAdmin(req, res, next) {
   }
 }
 
+// Shop terminal (店頭申込の iPad). The token carries a tag derived from the
+// current kiosk password, so changing STORE_KIOSK_PASSWORD signs out every
+// registered terminal at once.
+const kioskTag = () =>
+  crypto.createHash('sha256').update('kiosk:' + config.kioskPassword).digest('hex').slice(0, 12);
+const signKiosk = (storeId) => jwt.sign({ kind: 'kiosk', store: storeId, tag: kioskTag() }, SECRET, { expiresIn: '180d' });
+
+function authKiosk(req, res, next) {
+  try {
+    if (!config.kioskPassword) throw new Error('kiosk disabled');
+    const p = jwt.verify(bearer(req), SECRET);
+    if (p.kind !== 'kiosk' || p.tag !== kioskTag()) throw new Error('wrong kind');
+    req.kioskStoreId = p.store;
+    next();
+  } catch {
+    res.status(401).json({ error: 'KIOSK_AUTH_REQUIRED' });
+  }
+}
+
 const newToken = () => crypto.randomBytes(24).toString('hex');
 
-module.exports = { signUser, signAdmin, authUser, authAdmin, newToken };
+module.exports = { signUser, signAdmin, signKiosk, authUser, authAdmin, authKiosk, newToken };

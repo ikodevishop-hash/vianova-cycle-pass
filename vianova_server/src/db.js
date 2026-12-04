@@ -81,6 +81,14 @@ ensureColumn('stores', 'postal_code', 'TEXT');
 ensureColumn('bikes', 'bike_terms', 'TEXT');
 ensureColumn('bikes', 'plan_desc', 'TEXT');
 ensureColumn('bikes', 'ts_insurance', 'TEXT');
+// Password (re)set links: emailed for 「パスワードを忘れた方」 and to members
+// created at a shop terminal, who start with no usable password.
+ensureColumn('users', 'reset_token', 'TEXT');
+ensureColumn('users', 'reset_expires', 'TEXT');
+// Where the application came from: '' = the app, 'kiosk' = a shop iPad.
+// welcome_sent stamps the one completion email sent for kiosk applications.
+ensureColumn('rentals', 'channel', 'TEXT');
+ensureColumn('rentals', 'welcome_sent', 'TEXT');
 
 // ----- privacy: purge stored ID-document photos -----
 // The ID-photo feature was removed for security reasons: identity is checked in

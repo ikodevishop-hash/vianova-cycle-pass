@@ -13,6 +13,11 @@ module.exports = {
   publicUrlSet: !!PUBLIC_URL_ENV,
   // Static directory for the web admin (served at /admin). Docker sets this.
   adminDir: process.env.ADMIN_DIR || '',
+  // Static directory for the in-store application page (served at /store).
+  storeDir: process.env.STORE_DIR || '',
+  // Shared password that registers a shop iPad as an in-store application
+  // terminal (店頭申込). Unset = the in-store page refuses to start.
+  kioskPassword: (process.env.STORE_KIOSK_PASSWORD || '').trim(),
   dataDir: process.env.DATA_DIR || path.join(__dirname, '..', 'data'),
   // Default admin password (seeded on first run; change it in the DB later).
   // Trimmed: hosting dashboards easily store a trailing newline/space, which

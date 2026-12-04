@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#123A40">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Vianova 店頭申込</title>
+<style>
+:root{
+  --ink:#123A40; --ink2:#3D4D4B; --text:#16201F; --muted:#5F706F; --faint:#9AA6A2;
+  --paper:#F6F4EE; --card:#FFFFFF; --line:#E6E8E1; --accent:#15B981; --accent-d:#0E9468;
+  --accent-pale:#E8F7F0; --warn:#E8643C; --warn-pale:#FDEEE8; --r:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--paper);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+header{background:var(--ink);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 24px 14px;
+  display:flex;align-items:center;gap:16px}
+header img{height:30px}
+header .step{margin-left:auto;font-size:14px;opacity:.8}
+main{flex:1;width:100%;max-width:900px;margin:0 auto;padding:24px 20px 40px}
+footer{text-align:center;font-size:13px;color:var(--faint);padding:10px 0 calc(14px + env(safe-area-inset-bottom));user-select:none}
+.view{display:none}.view.on{display:block}
+h1{font-size:30px;margin:0 0 8px;color:var(--ink)}
+h2{font-size:23px;margin:0 0 16px;color:var(--ink)}
+p.lead{font-size:17px;color:var(--muted);line-height:1.7;margin:0 0 22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.btn{display:block;width:100%;border:0;border-radius:14px;font-size:20px;font-weight:700;padding:19px;
+  background:var(--accent);color:#fff;cursor:pointer}
+.btn:active{background:var(--accent-d)}
+.btn[disabled]{background:#BFD9CE;cursor:default}
+.btn.sub{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn.sub:active{background:#F0F2EC}
+.row{display:flex;gap:14px}.row>*{flex:1}
+.mt{margin-top:16px}
+/* welcome */
+.hero{text-align:center;padding:60px 10px 30px}
+.hero .big{font-size:40px;font-weight:800;color:var(--ink);margin:0 0 14px;line-height:1.35}
+.hero p{font-size:19px;color:var(--muted);line-height:1.8;margin:0 0 40px}
+.hero .btn{max-width:460px;margin:0 auto;font-size:24px;padding:24px}
+/* bikes */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.bike{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);overflow:hidden;
+  text-align:left;padding:0;font:inherit;color:inherit;cursor:pointer}
+.bike:active{border-color:var(--accent)}
+.bike .ph{aspect-ratio:4/3;background:#EEF0EA;display:grid;place-items:center;font-size:64px;overflow:hidden}
+.bike .ph img{width:100%;height:100%;object-fit:cover}
+.bike .bd{padding:14px 16px 16px}
+.bike .nm{font-size:19px;font-weight:700;margin:0 0 4px}
+.bike .sp{font-size:13px;color:var(--muted);margin:0 0 10px;line-height:1.5}
+.bike .pr{font-size:20px;font-weight:800;color:var(--ink)}
+.bike .pr small{font-size:13px;font-weight:600;color:var(--muted)}
+.bike[disabled]{opacity:.45;cursor:default}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px;margin-bottom:8px;
+  background:var(--accent-pale);color:var(--accent-d)}
+.tag.lease{background:#E8EEF7;color:#2F5C9E}
+.tag.out{background:#EEE;color:#777}
+/* detail / terms */
+.dhead{display:flex;gap:18px;align-items:center;margin-bottom:18px}
+.dhead .ph{width:150px;aspect-ratio:4/3;border-radius:12px;background:#EEF0EA;overflow:hidden;display:grid;place-items:center;font-size:48px;flex:none}
+.dhead .ph img{width:100%;height:100%;object-fit:cover}
+.price{font-size:26px;font-weight:800;color:var(--ink)}
+.terms{background:#FBFBF8;border:1px solid var(--line);border-radius:12px;padding:16px 18px;height:42vh;overflow:auto;
+  font-size:14px;line-height:1.75;color:var(--ink2);-webkit-overflow-scrolling:touch}
+.terms h3{font-size:16px;margin:14px 0 6px;color:var(--ink)}
+.terms h4{font-size:14px;margin:12px 0 4px;color:var(--ink)}
+.terms p{margin:0 0 6px;white-space:pre-wrap}
+.agree{display:flex;align-items:center;gap:14px;font-size:18px;font-weight:700;margin:18px 0;padding:16px;
+  border:1.5px solid var(--line);border-radius:14px;background:#fff;cursor:pointer}
+.agree input{width:28px;height:28px;accent-color:var(--accent)}
+/* form */
+label.f{display:block;font-size:15px;font-weight:700;color:var(--ink2);margin:20px 0 8px}
+label.f .req{color:var(--warn);font-size:13px;margin-left:6px}
+.note{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.6}
+input.t,select.t{width:100%;font-size:20px;padding:15px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--text);
+  font-family:inherit;-webkit-appearance:none;appearance:none}
+select.t{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:34px}
+input.t:focus,select.t:focus{outline:none;border-color:var(--accent)}
+input.t.bad{border-color:var(--warn);background:var(--warn-pale)}
+.zip{display:flex;gap:10px}.zip input{flex:1}.zip button{flex:none;width:auto;padding:0 22px;font-size:17px}
+.err{background:var(--warn-pale);color:#B4441F;border-radius:12px;padding:14px 16px;font-size:15px;margin-top:18px;display:none}
+.err.on{display:block}
+/* confirm */
+table.sum{width:100%;border-collapse:collapse;font-size:17px}
+table.sum th{text-align:left;color:var(--muted);font-weight:600;width:34%;padding:12px 0;border-bottom:1px solid var(--line);vertical-align:top}
+table.sum td{padding:12px 0;border-bottom:1px solid var(--line);font-weight:700;word-break:break-all}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin:20px 0 8px;font-size:18px;font-weight:700}
+.total b{font-size:32px;color:var(--ink)}
+/* result */
+.res{text-align:center;padding:40px 10px 10px}
+.res .ic{width:110px;height:110px;border-radius:50%;display:grid;place-items:center;font-size:56px;margin:0 auto 22px}
+.res .ic.ok{background:var(--accent-pale);color:var(--accent)}
+.res .ic.ng{background:var(--warn-pale);color:var(--warn)}
+.res .ic.wait{background:#EEF0EA;color:var(--muted)}
+.res h1{font-size:32px}
+.res p{font-size:18px;color:var(--muted);line-height:1.8;margin:0 auto 24px;max-width:620px}
+.ids{display:flex;gap:14px;justify-content:center;margin:0 0 24px;flex-wrap:wrap}
+.ids div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 22px;min-width:200px}
+.ids small{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+.ids b{font-size:26px;letter-spacing:1px;color:var(--ink)}
+.staff{background:var(--ink);color:#fff;border-radius:14px;padding:16px 20px;font-size:19px;font-weight:700;max-width:620px;margin:0 auto 24px}
+.res .btn{max-width:420px;margin:0 auto}
+.spin{width:46px;height:46px;border:5px solid #DDE3DC;border-top-color:var(--accent);border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+/* idle overlay */
+.ov{position:fixed;inset:0;background:rgba(18,58,64,.55);display:none;place-items:center;z-index:10}
+.ov.on{display:grid}
+.ov .card{max-width:420px;width:88%;text-align:center;padding:30px}
+.ov .n{font-size:44px;font-weight:800;color:var(--ink);margin:6px 0 16px}
+@media (max-width:640px){h1{font-size:25px}.hero .big{font-size:30px}.dhead .ph{width:110px}.row{flex-direction:column;gap:0}}
+</style>
+</head>
+<body>
+<header>
+  <img src="logo-white.png" alt="vianova">
+  <span class="step" id="stepLabel"></span>
+</header>
+
+<main>
+  <!-- terminal registration (staff, once per iPad) -->
+  <section class="view" id="v-setup">
+    <h1>店頭申込端末の登録</h1>
+    <p class="lead">このiPadを、お客様がレンタルを申し込むための端末として登録します（スタッフ用・最初の1回だけ）。</p>
+    <div class="card">
+      <label class="f" for="s-store">設置する店舗</label>
+      <select class="t" id="s-store"></select>
+      <label class="f" for="s-pass">端末登録パスワード</label>
+      <input class="t" id="s-pass" type="password" autocomplete="off">
+      <div class="err" id="s-err"></div>
+      <button class="btn mt" id="s-go">この端末を登録する</button>
+    </div>
+  </section>
+
+  <!-- welcome -->
+  <section class="view" id="v-welcome">
+    <div class="hero">
+      <div class="big">レンタサイクル<br>お申込み受付</div>
+      <p>このiPadで、自転車を選んで<br>お申込みとカードでのお支払いができます。</p>
+      <button class="btn" id="w-go">お申込みをはじめる</button>
+    </div>
+  </section>
+
+  <!-- 1. bikes -->
+  <section class="view" id="v-bikes">
+    <h2>自転車を選んでください</h2>
+    <div class="grid" id="b-list"></div>
+    <button class="btn sub mt" data-back>最初に戻る</button>
+  </section>
+
+  <!-- 2. detail + terms -->
+  <section class="view" id="v-detail">
+    <div class="card">
+      <div class="dhead">
+        <div class="ph" id="d-ph"></div>
+        <div>
+          <span class="tag" id="d-tag"></span>
+          <h2 style="margin:0 0 6px" id="d-name"></h2>
+          <div class="price" id="d-price"></div>
+        </div>
+      </div>
+      <div class="terms" id="d-terms"></div>
+      <label class="agree"><input type="checkbox" id="d-agree"> 上記の内容と利用規約に同意します</label>
+      <div class="row">
+        <button class="btn sub" data-go="bikes">自転車を選び直す</button>
+        <button class="btn" id="d-next" disabled>同意して次へ</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. customer info -->
+  <section class="view" id="v-form">
+    <h2>お客様の情報を入力してください</h2>
+    <div class="card">
+      <label class="f" for="f-name">お名前<span class="req">必須</span></label>
+      <input class="t" id="f-name" autocomplete="off" placeholder="例）山田 太郎">
+      <div class="note">保険の手続きに使うため、必ず本名でご入力ください。</div>
+
+      <label class="f">生年月日<span class="req">必須</span></label>
+      <div class="row">
+        <select class="t" id="f-by"></select>
+        <select class="t" id="f-bm"></select>
+        <select class="t" id="f-bd"></select>
+      </div>
+
+      <label class="f" for="f-zip">郵便番号</label>
+      <div class="zip">
+        <input class="t" id="f-zip" inputmode="numeric" autocomplete="off" placeholder="例）5500004" maxlength="8">
+        <button class="btn sub" id="f-zipgo" type="button">住所を検索</button>
+      </div>
+
+      <label class="f" for="f-addr">ご住所<span class="req">必須</span></label>
+      <input class="t" id="f-addr" autocomplete="off" placeholder="都道府県から番地・建物名まで">
+
+      <label class="f" for="f-tel">電話番号<span class="req">必須</span></label>
+      <input class="t" id="f-tel" inputmode="tel" autocomplete="off" placeholder="例）090-1234-5678">
+
+      <label class="f" for="f-mail">メールアドレス<span class="req">必須</span></label>
+      <input class="t" id="f-mail" type="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="例）name@example.com">
+      <div class="note">お申込み完了のお知らせと、アプリのパスワード設定のご案内をお送りします。</div>
+
+      <label class="f" for="f-mail2">メールアドレス（確認のため、もう一度）<span class="req">必須</span></label>
+      <input class="t" id="f-mail2" type="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off">
+
+      <div class="err" id="f-err"></div>
+      <div class="row mt">
+        <button class="btn sub" data-go="detail">戻る</button>
+        <button class="btn" id="f-next">入力内容を確認する</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. confirm -->
+  <section class="view" id="v-confirm">
+    <h2>お申込み内容のご確認</h2>
+    <div class="card">
+      <table class="sum" id="c-sum"></table>
+      <div class="total"><span>お支払い金額</span><b id="c-amount"></b></div>
+      <div class="note">「カードで支払う」を押すと、GMOペイメントゲートウェイの安全な決済画面に移ります。カード情報は当店には保存されません。</div>
+      <div class="err" id="c-err"></div>
+      <div class="row mt">
+        <button class="btn sub" data-go="form">修正する</button>
+        <button class="btn" id="c-pay">カードで支払う</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. result -->
+  <section class="view" id="v-result">
+    <div class="res" id="r-box"></div>
+  </section>
+</main>
+
+<footer id="foot"></footer>
+
+<div class="ov" id="idle">
+  <div class="card">
+    <h2 style="margin:0">お手続きを続けますか？</h2>
+    <div class="n" id="idle-n">20</div>
+    <p class="lead" style="margin:0 0 18px">操作がないため、まもなく最初の画面に戻ります。入力内容は消去されます。</p>
+    <button class="btn" id="idle-keep">続ける</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+    del(k) { try { localStorage.removeItem(k); } catch {} },
+  };
+  const sess = {
+    get(k) { try { return JSON.parse(sessionStorage.getItem(k) || 'null'); } catch { return null; } },
+    set(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch {} },
+    del(k) { try { sessionStorage.removeItem(k); } catch {} },
+  };
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const yen = (n) => '¥' + Number(n || 0).toLocaleString('ja-JP');
+
+  let token = store.get('vn_kiosk_token');
+  let storeInfo = null;
+  let bikes = [];
+  let generalTerms = '';
+  let draft = sess.get('vn_draft') || {};
+
+  async function api(path, opts = {}) {
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) headers.Authorization = 'Bearer ' + token;
+    const res = await fetch('/api' + path, { method: opts.method || 'GET', headers, body: opts.body ? JSON.stringify(opts.body) : undefined });
+    let data = {};
+    try { data = await res.json(); } catch {}
+    if (res.status === 401 && path.startsWith('/kiosk') && path !== '/kiosk/login') {
+      token = null; store.del('vn_kiosk_token'); showSetup(); throw new Error('AUTH');
+    }
+    if (!res.ok) { const e = new Error(data.error || 'HTTP_' + res.status); e.code = data.error; throw e; }
+    return data;
+  }
+
+  /* ---------- navigation ---------- */
+  const STEPS = { bikes: '1 / 4　自転車', detail: '2 / 4　規約', form: '3 / 4　お客様情報', confirm: '4 / 4　確認' };
+  function show(name) {
+    document.querySelectorAll('.view').forEach((v) => v.classList.remove('on'));
+    $('v-' + name).classList.add('on');
+    $('stepLabel').textContent = STEPS[name] || '';
+    window.scrollTo(0, 0);
+    current = name;
+    armIdle();
+  }
+  let current = '';
+  document.addEventListener('click', (e) => {
+    const go = e.target.closest('[data-go]');
+    if (go) show(go.dataset.go);
+    if (e.target.closest('[data-back]')) resetAll();
+  });
+
+  function resetAll() {
+    draft = {}; sess.del('vn_draft');
+    ['f-name', 'f-zip', 'f-addr', 'f-tel', 'f-mail', 'f-mail2'].forEach((id) => { $(id).value = ''; $(id).classList.remove('bad'); });
+    ['f-by', 'f-bm', 'f-bd'].forEach((id) => { $(id).selectedIndex = 0; });
+    $('d-agree').checked = false; $('d-next').disabled = true;
+    ['f-err', 'c-err'].forEach((id) => $(id).classList.remove('on'));
+    show('welcome');
+  }
+
+  /* ---------- idle timeout (shared iPad: never leave someone's data on screen) ---------- */
+  const IDLE_MS = 3 * 60 * 1000;
+  let idleTimer = null, countTimer = null;
+  function armIdle() {
+    clearTimeout(idleTimer); clearInterval(countTimer); $('idle').classList.remove('on');
+    if (['bikes', 'detail', 'form', 'confirm'].includes(current)) idleTimer = setTimeout(askIdle, IDLE_MS);
+  }
+  function askIdle() {
+    let n = 20; $('idle-n').textContent = n; $('idle').classList.add('on');
+    countTimer = setInterval(() => {
+      n -= 1; $('idle-n').textContent = n;
+      if (n <= 0) { clearInterval(countTimer); $('idle').classList.remove('on'); resetAll(); }
+    }, 1000);
+  }
+  ['pointerdown', 'keydown', 'input'].forEach((ev) => document.addEventListener(ev, () => { if (!$('idle').classList.contains('on')) armIdle(); }, { passive: true }));
+  $('idle-keep').onclick = armIdle;
+
+  /* ---------- setup (staff) ---------- */
+  async function showSetup() {
+    show('setup');
+    $('foot').textContent = '';
+    try {
+      const { stores } = await api('/stores');
+      $('s-store').innerHTML = stores.map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+    } catch { $('s-err').textContent = 'サーバーに接続できません。通信状態を確認してください。'; $('s-err').classList.add('on'); }
+  }
+  $('s-go').onclick = async () => {
+    $('s-err').classList.remove('on');
+    try {
+      const r = await api('/kiosk/login', { method: 'POST', body: { storeId: $('s-store').value, password: $('s-pass').value } });
+      token = r.token; store.set('vn_kiosk_token', token); $('s-pass').value = '';
+      start();
+    } catch (e) {
+      const msg = { BAD_PASSWORD: 'パスワードが違います。', KIOSK_DISABLED: '店頭申込はまだ有効になっていません（サーバーに端末登録パスワードが未設定）。', TOO_MANY_ATTEMPTS: '失敗が続いたため、しばらく時間をおいてお試しください。' }[e.code] || '登録できませんでした。';
+      $('s-err').textContent = msg; $('s-err').classList.add('on');
+    }
+  };
+
+  // Staff: tap the footer 7 times to unregister this iPad.
+  let taps = 0, tapT = null;
+  $('foot').addEventListener('click', () => {
+    taps += 1; clearTimeout(tapT); tapT = setTimeout(() => (taps = 0), 2500);
+    if (taps >= 7 && token) {
+      taps = 0;
+      if (confirm('この端末の店頭申込の登録を解除しますか？（スタッフ用）')) { token = null; store.del('vn_kiosk_token'); showSetup(); }
+    }
+  });
+
+  /* ---------- bikes ---------- */
+  const photoOf = (b) => (b.photos && b.photos[0] ? `<img src="${esc(b.photos[0])}" alt="">` : esc(b.emoji || '🚲'));
+  const typeTag = (b) => (b.productType === 'lease' ? '<span class="tag lease">リース</span>' : '<span class="tag">月額レンタル</span>');
+  async function loadBikes() {
+    const r = await api('/bikes');
+    bikes = r.bikes || [];
+    $('b-list').innerHTML = bikes.length
+      ? bikes.map((b) => `<button class="bike" data-bike="${esc(b.id)}" ${b.rented ? 'disabled' : ''}>
+          <div class="ph">${photoOf(b)}</div>
+          <div class="bd">${b.rented ? '<span class="tag out">貸出中</span>' : typeTag(b)}
+            <div class="nm">${esc(b.name)}</div>
+            <div class="sp">${esc(b.specShort || '')}</div>
+            <div class="pr">${yen(b.priceMonthly)} <small>/ 月</small></div></div>
+        </button>`).join('')
+      : '<p class="lead">現在お申込みいただける自転車がありません。スタッフにお声がけください。</p>';
+  }
+  $('b-list').addEventListener('click', (e) => {
+    const el = e.target.closest('[data-bike]');
+    if (!el || el.disabled) return;
+    const b = bikes.find((x) => x.id === el.dataset.bike);
+    if (!b) return;
+    if (draft.bikeId !== b.id) { $('d-agree').checked = false; $('d-next').disabled = true; }
+    draft.bikeId = b.id; sess.set('vn_draft', draft);
+    renderDetail(b);
+    show('detail');
+  });
+
+  // Minimal markdown-ish rendering for the terms text (# headings, paragraphs).
+  function termsHtml(text) {
+    return String(text || '')
+      .split(/\n{2,}/)
+      .map((blk) => {
+        const t = blk.trim();
+        if (!t) return '';
+        const m = t.match(/^(#{1,4})\s+(.*)$/s);
+        if (m) return m[1].length <= 2 ? `<h3>${esc(m[2])}</h3>` : `<h4>${esc(m[2])}</h4>`;
+        return `<p>${esc(t)}</p>`;
+      })
+      .join('');
+  }
+  function renderDetail(b) {
+    $('d-ph').innerHTML = photoOf(b);
+    $('d-tag').className = 'tag' + (b.productType === 'lease' ? ' lease' : '');
+    $('d-tag').textContent = b.productType === 'lease' ? 'リース' : '月額レンタル';
+    $('d-name').textContent = b.name;
+    $('d-price').innerHTML = `${yen(b.priceMonthly)} <small style="font-size:15px;color:var(--muted)">/ 月</small>`;
+    const parts = [];
+    if (b.planDesc) parts.push('<h3>プランについて</h3>' + termsHtml(b.planDesc));
+    if (b.specLong) parts.push('<h3>自転車について</h3>' + termsHtml(b.specLong));
+    if (b.bikeTerms) parts.push(termsHtml(b.bikeTerms));
+    if (generalTerms) parts.push('<h3>Vianova Cycle Pass 利用規約</h3>' + termsHtml(generalTerms));
+    $('d-terms').innerHTML = parts.join('');
+    $('d-terms').scrollTop = 0;
+  }
+  $('d-agree').onchange = () => { $('d-next').disabled = !$('d-agree').checked; };
+  $('d-next').onclick = () => show('form');
+
+  /* ---------- form ---------- */
+  (function fillBirth() {
+    const y = new Date().getFullYear();
+    let o = '<option value="">年</option>';
+    for (let i = y - 10; i >= y - 100; i--) o += `<option value="${i}">${i}年</option>`;
+    $('f-by').innerHTML = o;
+    o = '<option value="">月</option>';
+    for (let i = 1; i <= 12; i++) o += `<option value="${i}">${i}月</option>`;
+    $('f-bm').innerHTML = o;
+    o = '<option value="">日</option>';
+    for (let i = 1; i <= 31; i++) o += `<option value="${i}">${i}日</option>`;
+    $('f-bd').innerHTML = o;
+  })();
+
+  $('f-zipgo').onclick = async () => {
+    const zip = $('f-zip').value.replace(/[^0-9]/g, '');
+    if (zip.length !== 7) { formErr('郵便番号は7桁の数字で入力してください。'); return; }
+    $('f-zipgo').disabled = true;
+    try {
+      const r = await api('/kiosk/postal?zip=' + zip);
+      if (r.address) { $('f-addr').value = r.address; $('f-addr').focus(); $('f-err').classList.remove('on'); }
+      else formErr('住所が見つかりませんでした。ご住所を直接入力してください。');
+    } catch { formErr('住所を検索できませんでした。ご住所を直接入力してください。'); }
+    $('f-zipgo').disabled = false;
+  };
+
+  // Restore the inputs from the saved draft (after a declined card, so 「修正する」 isn't blank).
+  function fillForm() {
+    const [y, m, d] = (draft.birth || '').split('-');
+    $('f-name').value = draft.name || '';
+    $('f-by').value = y || ''; $('f-bm').value = m ? String(+m) : ''; $('f-bd').value = d ? String(+d) : '';
+    $('f-zip').value = draft.postalCode || '';
+    $('f-addr').value = draft.addr || '';
+    $('f-tel').value = draft.tel || '';
+    $('f-mail').value = $('f-mail2').value = draft.email || '';
+    $('d-agree').checked = true; $('d-next').disabled = false;
+  }
+
+  function formErr(msg) { $('f-err').textContent = msg; $('f-err').classList.add('on'); }
+  const reEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
+  $('f-next').onclick = () => {
+    ['f-name', 'f-addr', 'f-tel', 'f-mail', 'f-mail2', 'f-by', 'f-bm', 'f-bd'].forEach((id) => $(id).classList.remove('bad'));
+    const v = {
+      name: $('f-name').value.trim(),
+      y: $('f-by').value, m: $('f-bm').value, d: $('f-bd').value,
+      postalCode: $('f-zip').value.trim(),
+      addr: $('f-addr').value.trim(),
+      tel: $('f-tel').value.trim(),
+      email: $('f-mail').value.trim(),
+      email2: $('f-mail2').value.trim(),
+    };
+    const bad = [];
+    if (!v.name) bad.push('f-name');
+    if (!v.y) bad.push('f-by'); if (!v.m) bad.push('f-bm'); if (!v.d) bad.push('f-bd');
+    if (!v.addr) bad.push('f-addr');
+    if ((v.tel.match(/[0-9]/g) || []).length < 10) bad.push('f-tel');
+    if (!reEmail(v.email)) bad.push('f-mail');
+    if (bad.length) { bad.forEach((id) => $(id).classList.add('bad')); formErr('赤い項目を確認してください。電話番号は10桁以上、メールアドレスは正しい形式で入力してください。'); return; }
+    if (v.email.toLowerCase() !== v.email2.toLowerCase()) { $('f-mail2').classList.add('bad'); formErr('確認用のメールアドレスが一致しません。'); return; }
+    const dt = new Date(+v.y, +v.m - 1, +v.d);
+    if (dt.getMonth() !== +v.m - 1) { ['f-bm', 'f-bd'].forEach((id) => $(id).classList.add('bad')); formErr('生年月日の日付が正しくありません。'); return; }
+    $('f-err').classList.remove('on');
+    Object.assign(draft, {
+      name: v.name, birth: `${v.y}-${String(v.m).padStart(2, '0')}-${String(v.d).padStart(2, '0')}`,
+      postalCode: v.postalCode, addr: v.addr, tel: v.tel, email: v.email,
+    });
+    sess.set('vn_draft', draft);
+    renderConfirm();
+    show('confirm');
+  };
+
+  /* ---------- confirm + pay ---------- */
+  function renderConfirm() {
+    const b = bikes.find((x) => x.id === draft.bikeId) || {};
+    const [y, m, d] = (draft.birth || '').split('-');
+    const rows = [
+      ['自転車', `${b.name || ''}（${b.productType === 'lease' ? 'リース' : '月額レンタル'}）`],
+      ['受付店舗', storeInfo ? storeInfo.name : ''],
+      ['お名前', draft.name],
+      ['生年月日', `${y}年${+m}月${+d}日`],
+      ['ご住所', `${draft.postalCode ? '〒' + draft.postalCode + ' ' : ''}${draft.addr}`],
+      ['電話番号', draft.tel],
+      ['メールアドレス', draft.email],
+    ];
+    $('c-sum').innerHTML = rows.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('');
+    $('c-amount').textContent = yen(b.priceMonthly);
+    $('c-err').classList.remove('on');
+  }
+  $('c-pay').onclick = async () => {
+    $('c-pay').disabled = true; $('c-err').classList.remove('on');
+    try {
+      const r = await api('/kiosk/apply', { method: 'POST', body: draft });
+      if (r.mock) { sess.del('vn_draft'); location.replace('/store/?order=' + encodeURIComponent(r.orderId)); return; }
+      sess.set('vn_pending', r.orderId);
+      location.href = r.linkUrl;
+    } catch (e) {
+      if (e.message === 'AUTH') return;
+      const msg = {
+        BIKE_UNAVAILABLE: 'この自転車は、ほかのお客様が先にお申込みされました。自転車を選び直してください。',
+        INVALID_FIELDS: '入力内容に不足があります。「修正する」から確認してください。',
+        GMO_URL_FAILED: '決済画面を開けませんでした。少し時間をおいてもう一度お試しください。',
+      }[e.code] || '通信できませんでした。もう一度お試しください。';
+      $('c-err').textContent = msg; $('c-err').classList.add('on');
+      $('c-pay').disabled = false;
+    }
+  };
+
+  /* ---------- result (back from GMO) ---------- */
+  function resultView(html) { $('r-box').innerHTML = html; show('result'); }
+  let homeTimer = null;
+  async function showResult(orderId) {
+    history.replaceState(null, '', '/store/');
+    resultView('<div class="spin" style="margin:30px auto 24px"></div><h1>お支払いを確認しています</h1><p>そのままお待ちください。</p>');
+    let r = null;
+    for (let i = 0; i < 8; i++) {
+      try { r = await api('/kiosk/orders/' + encodeURIComponent(orderId)); } catch (e) { if (e.message === 'AUTH') return; }
+      if (r && r.paymentStatus !== 'pending') break;
+      await new Promise((ok) => setTimeout(ok, 2000));
+    }
+    if (r && r.paymentStatus === 'paid') {
+      sess.del('vn_pending'); sess.del('vn_draft'); draft = {};
+      resultView(`<div class="ic ok">✓</div><h1>お申込みが完了しました</h1>
+        <p>${esc(r.name)} 様、ありがとうございます。<br>
+        <b>${esc(r.email)}</b> に、お申込み完了のお知らせと、アプリのパスワード設定のご案内をお送りしました。</p>
+        <div class="ids"><div><small>会員ID</small><b>${esc(r.memberId)}</b></div><div><small>お申込番号</small><b>${esc(r.rentalId)}</b></div></div>
+        <div class="staff">スタッフにお声がけください。自転車をお渡しします。</div>
+        <button class="btn" id="r-home">最初の画面に戻る</button>`);
+      $('r-home').onclick = resetAll;
+      clearTimeout(homeTimer); homeTimer = setTimeout(() => { if (current === 'result') resetAll(); }, 120 * 1000);
+      return;
+    }
+    if (r && r.paymentStatus === 'pending') {
+      resultView(`<div class="ic wait">…</div><h1>お支払いを確認できていません</h1>
+        <p>カード会社の確認に時間がかかっている場合があります。もう一度確認するか、スタッフにお声がけください。</p>
+        <div class="row" style="max-width:620px;margin:0 auto"><button class="btn sub" id="r-cancel">中止して最初に戻る</button><button class="btn" id="r-retry">もう一度確認する</button></div>`);
+      $('r-retry').onclick = () => showResult(orderId);
+      $('r-cancel').onclick = async () => { await cancelOrder(orderId); resetAll(); };
+      return;
+    }
+    // failed / not found
+    await cancelOrder(orderId);
+    const canRetry = draft && draft.bikeId && draft.email;
+    resultView(`<div class="ic ng">!</div><h1>お支払いが完了しませんでした</h1>
+      <p>カードでのお支払いが中止されたか、承認されませんでした。料金は請求されていません。</p>
+      <div class="row" style="max-width:620px;margin:0 auto"><button class="btn sub" id="r-home">最初に戻る</button>
+      ${canRetry ? '<button class="btn" id="r-again">もう一度お支払いする</button>' : ''}</div>`);
+    $('r-home').onclick = resetAll;
+    if (canRetry) $('r-again').onclick = () => { fillForm(); renderConfirm(); show('confirm'); };
+  }
+  async function cancelOrder(orderId) {
+    sess.del('vn_pending');
+    try { await api('/kiosk/orders/' + encodeURIComponent(orderId) + '/cancel', { method: 'POST' }); } catch {}
+  }
+
+  /* ---------- start ---------- */
+  async function start() {
+    if (!token) return showSetup();
+    try {
+      const me = await api('/kiosk/me');
+      storeInfo = me.store;
+      $('foot').textContent = `${storeInfo.name}${me.payment === 'mock' ? '　（テストモード：実際の決済は行われません）' : ''}`;
+      const [t] = await Promise.all([api('/terms'), loadBikes()]);
+      generalTerms = (t.terms && t.terms.ja) || '';
+    } catch (e) {
+      if (e.message === 'AUTH') return;
+      $('foot').textContent = 'サーバーに接続できません。通信状態を確認して、画面を再読み込みしてください。';
+    }
+    const order = new URLSearchParams(location.search).get('order');
+    const pending = sess.get('vn_pending');
+    if (order) return showResult(order);
+    // Came back without a result (e.g. the back button on the payment page):
+    // release the held bike and start over.
+    if (pending) { await cancelOrder(pending); }
+    resetAll();
+  }
+  // Refresh the bike list whenever the welcome screen is shown again.
+  $('w-go').onclick = async () => { try { await loadBikes(); } catch {} show('bikes'); };
+  start();
+})();
+</script>
+</body>
+</html>

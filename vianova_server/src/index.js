@@ -32,6 +32,13 @@ if (fs.existsSync(adminDir)) {
   app.use('/admin', express.static(adminDir));
 }
 
+// In-store application page for shop iPads (店頭申込), served at /store.
+// no-cache so terminals pick up fixes on the next load.
+const storeDir = config.storeDir || path.join(__dirname, '..', '..', 'vianova_store');
+if (fs.existsSync(storeDir)) {
+  app.use('/store', express.static(storeDir, { setHeaders: (res) => res.setHeader('Cache-Control', 'no-cache') }));
+}
+
 app.use((req, res) => res.status(404).json({ error: 'NOT_FOUND' }));
 // eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
